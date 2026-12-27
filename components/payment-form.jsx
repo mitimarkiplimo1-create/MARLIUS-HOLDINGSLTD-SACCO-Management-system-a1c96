@@ -1,15 +1,29 @@
 'use client';
 
-import { useState } from 'react';
-import { recordPayment } from '../app/actions/money';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { record, useOutbox } from '../lib/client/outbox';
+import { today as todayNow } from '../lib/dates';
 import { chargeOn, kes, round2 } from '../lib/money';
 import { ActionForm } from './action-form';
 import { Field, MemberSelect, Money } from './fields';
 
 const blank = (rf) => ({ cash: '', nonCash: '', charges: '', registration: '', rf: rf ? String(rf) : '', fines: '', interest: '', principal: '', advanceRepaid: '' });
 
-export function PaymentForm({ group, members, initialMember, today }) {
+export function PaymentForm({ owner, group, members, initialMember, today }) {
+    const router = useRouter();
     const [memberId, setMemberId] = useState(initialMember);
+    const waiting = useOutbox().filter((i) => i.type === 'payment' && i.payload.memberId === memberId).length;
+
+    // A page saved yesterday would otherwise offer yesterday's date.
+    const [latest, setLatest] = useState(today);
+    const [date, setDate] = useState(today);
+    useEffect(() => {
+        const now = todayNow();
+        if (now === today) return;
+        setLatest(now);
+        setDate(now);
+    }, [today]);
     const member = members.find((m) => m.id === memberId);
     const interestDue = (m) => (m?.loan > 0 ? String(chargeOn(m.loan, group.loanRate, group.roundingStep)) : '');
     const [v, setV] = useState({ ...blank(group.rfAmount), interest: interestDue(member) });
@@ -27,19 +41,26 @@ export function PaymentForm({ group, members, initialMember, today }) {
         setV({ ...v, interest: interestDue(next), principal: '', advanceRepaid: '' });
     }
 
+    async function save(form) {
+        const { requestId, ...payload } = Object.fromEntries(form);
+        const result = await record({ id: requestId, type: 'payment', owner, payload, member: `${member.accountNo} ${member.fullName}`, group: group.name });
+        if (result.ok && !result.kept) router.refresh();
+        return result;
+    }
+
     function clear() {
         setMemberId('');
         setV(blank(group.rfAmount));
     }
 
     return (
-        <ActionForm action={recordPayment} submit="Save payment" onDone={clear} keep disabled={started && toShares < 0} className="grid gap-5">
+        <ActionForm action={save} submit="Save payment" onDone={clear} keep disabled={started && toShares < 0} className="grid gap-5">
             <input type="hidden" name="groupId" value={group.id} />
             <div className="grid gap-4 sm:grid-cols-[1fr_11rem]">
                 <MemberSelect members={members} value={memberId} onChange={pick} />
-                <Field label="Date received" name="entryDate" type="date" defaultValue={today} max={today} required />
+                <Field label="Date received" name="entryDate" type="date" value={date} onChange={(e) => setDate(e.target.value)} max={latest} required />
             </div>
-            {member && <p className="text-sm text-muted">Shares {kes(member.shares)}. Loan owed {kes(member.loan)}. Advance owed {kes(member.advance)}.</p>}
+            {member && <p className="text-sm text-muted">Shares {kes(member.shares)}. Loan owed {kes(member.loan)}. Advance owed {kes(member.advance)}.{waiting > 0 && ` ${waiting} ${waiting === 1 ? 'payment' : 'payments'} for this member not sent yet, so these will change.`}</p>}
 
             <fieldset>
                 <legend className="mb-2 font-display text-lg font-semibold">Received</legend>

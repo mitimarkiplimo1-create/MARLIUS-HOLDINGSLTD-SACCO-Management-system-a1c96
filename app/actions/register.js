@@ -15,27 +15,6 @@ import { parseRegister, totalsOf } from '../../lib/register.js';
 
 const refresh = () => revalidatePath('/', 'layout');
 
-export async function markAttendance({ groupId, memberId, month, status, notes }) {
-    return attempt(async () => {
-        const person = await requireStaff();
-        const form = new Map(Object.entries({ groupId, memberId, month, notes }));
-        const group = await requireGroup(person, readId(form, 'groupId', 'group'));
-        const values = {
-            status: status === 'present' || status === 'absent' ? status : null,
-            notes: readText(form, 'notes', 'Notes', { max: 500 }),
-            updatedBy: person.id
-        };
-        await getDb().transaction(async (tx) => {
-            const member = await lockMember(tx, group.id, readId(form, 'memberId', 'member'));
-            await tx
-                .insert(attendance)
-                .values({ ...values, memberId: member.id, groupId: group.id, month: readMonth(form) })
-                .onConflictDoUpdate({ target: [attendance.memberId, attendance.month], set: values });
-        });
-        refresh();
-    });
-}
-
 export async function addAdvanceCharges(form) {
     return attempt(async () => {
         const person = await requireStaff();

@@ -120,7 +120,7 @@
         }
     }
     .scroll {
-        @apply -mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6;
+        @apply relative -mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6;
     }
 }
 

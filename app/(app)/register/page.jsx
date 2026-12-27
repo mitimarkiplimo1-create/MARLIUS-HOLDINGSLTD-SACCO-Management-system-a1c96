@@ -64,7 +64,7 @@ export default async function RegisterPage({ searchParams }) {
                                         <td><Link className="link" href={`/members/${r.memberId}`}>{r.fullName}</Link></td>
                                         <td>{r.accountNo}</td>
                                         {COLUMNS.map(([key]) => <td key={key} className={`n ${r[key] === 0 ? 'text-muted/60' : ''}`}>{num(r[key])}</td>)}
-                                        <AttendanceCells key={`${month}${r.memberId}`} groupId={group.id} memberId={r.memberId} month={month} name={r.fullName} status={r.attendance} notes={r.notes} />
+                                        <AttendanceCells key={`${month}${r.memberId}`} owner={person.id} group={{ id: group.id, name: group.name }} memberId={r.memberId} month={month} name={`${r.accountNo} ${r.fullName}`} status={r.attendance} notes={r.notes} />
                                     </tr>
                                 ))}
                             </tbody>

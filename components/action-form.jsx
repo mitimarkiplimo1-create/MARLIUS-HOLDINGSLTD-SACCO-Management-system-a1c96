@@ -36,7 +36,7 @@ export function ActionForm({ action, children, submit, buttonClass = '', classNa
             try {
                 outcome = await action(data);
             } catch {
-                outcome = { ok: false, error: 'Could not reach the server. Check your connection and try again.' };
+                outcome = { ok: false, error: 'This needs a connection and was not saved. Try again when you are online.' };
             }
             setResult(outcome);
             if (outcome.ok) {

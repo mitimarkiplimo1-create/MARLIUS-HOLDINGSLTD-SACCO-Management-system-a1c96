@@ -5,9 +5,10 @@ export default async function AppLayout({ children }) {
     const { person, groups, group } = await getWorkspace();
     return (
         <Shell
-            person={{ fullName: person.fullName, role: person.role }}
+            person={{ id: person.id, fullName: person.fullName, role: person.role }}
             groups={groups.map(({ id, name }) => ({ id, name }))}
             groupId={group?.id ?? ''}
+            stamp={Date.now()}
         >
             {children}
         </Shell>

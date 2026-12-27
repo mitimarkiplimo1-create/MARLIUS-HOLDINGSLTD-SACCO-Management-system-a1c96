@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import {
-    acceptInvite, AuthError, getUser, handleAuthCallback, login, MissingIdentityError, refreshSession, requestPasswordRecovery, signup, updateUser
+    acceptInvite, AuthError, handleAuthCallback, login, MissingIdentityError, requestPasswordRecovery, signup, updateUser
 } from '@netlify/identity';
 import { Notice } from '../../components/action-form';
 import { Field } from '../../components/fields';
+import { clearPages } from '../../lib/client/connection';
+import { keepSession } from '../../lib/client/session';
 
 const COPY = {
     signin: { title: 'Sign in', button: 'Sign in' },
@@ -51,11 +53,11 @@ export function LoginForm() {
                 // Someone returning after the hourly token expired is signed back in quietly.
                 // The timestamp stops a loop if the server still does not accept them.
                 const tried = Number(sessionStorage.getItem('resumed') || 0);
-                if (Date.now() - tried > 15000 && (await getUser())) {
+                if (Date.now() - tried > 15000 && (await keepSession()) === 'ok') {
                     sessionStorage.setItem('resumed', String(Date.now()));
-                    await refreshSession();
-                    if (await getUser()) return enter();
+                    return enter();
                 }
+                await clearPages(); // nobody is signed in, so no figures stay readable on this phone
             } catch (error) {
                 setResult({ ok: false, error: explain(error, 'link') });
             }

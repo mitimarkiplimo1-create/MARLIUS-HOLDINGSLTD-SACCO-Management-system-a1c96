@@ -19,7 +19,7 @@ export default async function PaymentsPage({ searchParams }) {
     const people = members.filter((m) => m.status === 'active' || m.shares || m.loan || m.advance);
     const chosen = people.some((m) => m.id === member) ? member : '';
     const admin = person.role === 'admin';
-    const formGroup = { id: group.id, loanRate: group.loanRate, roundingStep: group.roundingStep, rfAmount: group.rfAmount };
+    const formGroup = { id: group.id, name: group.name, loanRate: group.loanRate, roundingStep: group.roundingStep, rfAmount: group.rfAmount };
     const slim = people.map(({ id, accountNo, fullName, shares, loan, advance }) => ({ id, accountNo, fullName, shares, loan, advance }));
     return (
         <>
@@ -28,7 +28,7 @@ export default async function PaymentsPage({ searchParams }) {
                 <div className="sheet"><Empty title="Register a member first"><Link className="link" href="/members">Go to Members</Link></Empty></div>
             ) : (
                 <div className="grid items-start gap-6 xl:grid-cols-[1fr_22rem]">
-                    <section className="sheet"><PaymentForm key={`${group.id}${chosen}`} group={formGroup} members={slim} initialMember={chosen} today={today()} /></section>
+                    <section className="sheet"><PaymentForm key={`${group.id}${chosen}`} owner={person.id} group={formGroup} members={slim} initialMember={chosen} today={today()} /></section>
                     <section className="sheet">
                         <h2 className="mb-1">Change shares</h2>
                         <p className="mb-4 text-sm text-muted">For money that did not come in as a payment.</p>

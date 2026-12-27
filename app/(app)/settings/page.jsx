@@ -1,5 +1,6 @@
 import { ActionForm } from '../../../components/action-form';
 import { Field, Money } from '../../../components/fields';
+import { InstallHelp } from '../../../components/install';
 import { PageTitle } from '../../../components/page';
 import { PasswordForm } from '../../../components/password-form';
 import { getWorkspace } from '../../../lib/auth';
@@ -31,6 +32,13 @@ export default async function SettingsPage() {
                         </ActionForm>
                     </section>
                 )}
+                <section className="sheet order-first">
+                    <h2 className="mb-1">Use it as an app</h2>
+                    <p className="mb-4 text-sm text-muted">
+                        Opens from your home screen, with or without a connection. Offline you can read the main pages and record payments and attendance. Loans, advances, withdrawals and imports need a connection.
+                    </p>
+                    <InstallHelp />
+                </section>
                 <section className="sheet grid gap-8">
                     <div>
                         <h2 className="mb-4">Your name</h2>
