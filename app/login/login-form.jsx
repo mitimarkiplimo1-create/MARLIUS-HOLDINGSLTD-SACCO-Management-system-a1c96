@@ -18,7 +18,7 @@ function explain(error, mode) {
     if (error instanceof MissingIdentityError) return 'Sign-in is not available on this address.';
     if (error instanceof AuthError) {
         if (/confirm/i.test(error.message)) return 'Confirm your email first: open the link we sent you.';
-        if (/invalid_grant/i.test(error.message) || (mode === 'signin' && [400, 401].includes(error.status))) return 'That email and password do not match.';
+        if (/invalid_grant/i.test(error.message) || (mode === 'signin' && [400, 401].includes(error.status))) return 'No account matches that email and password. If you have not created an account in this app yet, do that first. Logins from the old app do not work here.';
         if (error.status === 403) return 'New accounts are switched off. Ask an administrator for an invitation.';
         if (error.status === 429) return 'A link was sent a few minutes ago. Check your inbox before asking for another.';
         if (/already.*registered/i.test(error.message)) return 'That email already has an account. Sign in, or reset the password.';
@@ -107,6 +107,11 @@ export function LoginForm() {
     return (
         <div className="w-full max-w-sm">
             <h1>{title}</h1>
+            {mode === 'signin' && (
+                <p className="mt-2 text-sm">
+                    First time in this app? <button className="link" onClick={() => change('signup')}>Create an account</button>
+                </p>
+            )}
             <form key={mode} onSubmit={handleSubmit} className="mt-6 grid gap-4">
                 {mode === 'signup' && <Field label="Full name" name="fullName" autoComplete="name" required maxLength={120} />}
                 {mode !== 'password' && <Field label="Email address" name="email" type="email" autoComplete="email" required />}
@@ -127,7 +132,6 @@ export function LoginForm() {
             {mode !== 'password' && (
                 <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm">
                     {mode !== 'signin' && <button className="link" onClick={() => change('signin')}>Back to sign in</button>}
-                    {mode === 'signin' && <button className="link" onClick={() => change('signup')}>Create an account</button>}
                     {mode === 'signin' && <button className="link" onClick={() => change('forgot')}>Forgot password</button>}
                 </div>
             )}
