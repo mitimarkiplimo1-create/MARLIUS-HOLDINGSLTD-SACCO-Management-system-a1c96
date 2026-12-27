@@ -1,157 +1,154 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
-
 @import 'tailwindcss';
 
 @theme {
-    --background-image-noise: linear-gradient(
-            to bottom,
-            color-mix(in oklab, var(--color-neutral-950) 0%, transparent),
-            color-mix(in oklab, var(--color-neutral-950) 100%, transparent)
-        ),
-        url('/images/noise.png');
-    --color-primary: #2bdcd2;
-    --color-primary-content: #171717;
-    --color-secondary: #016968;
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+    --font-sans: var(--font-body), ui-sans-serif, sans-serif;
+    --font-display: var(--font-head), ui-serif, serif;
+    --color-navy: #123b65;
+    --color-navy-deep: #0c2a49;
+    --color-ink: #17273a;
+    --color-muted: #56677c;
+    --color-rule: #d3dde8;
+    --color-paper: #eef3f8;
+    --color-tint: #e2edf8;
+    --color-ochre: #d9a441;
+    --color-brick: #a93b2c;
+    --color-leaf: #1f6a4b;
 }
 
 @layer base {
-    h1 {
-        @apply text-4xl font-bold tracking-tight sm:text-5xl;
+    body {
+        @apply bg-paper text-ink antialiased;
+        font-variant-numeric: lining-nums tabular-nums;
     }
-
-    h2 {
-        @apply text-2xl font-bold sm:text-3xl;
-    }
-
+    h1,
+    h2,
     h3 {
-        @apply text-xl font-bold;
+        @apply font-display font-semibold text-navy-deep;
+        text-wrap: balance;
     }
-
-    a:not(.btn) {
-        @apply underline transition hover:opacity-80;
+    h1 {
+        @apply text-3xl sm:text-4xl;
     }
-
-    :not(pre) > code {
-        @apply px-1 py-0.5 font-mono rounded bg-neutral-900 text-yellow-200;
-        font-size: 0.9em;
+    h2 {
+        @apply text-xl;
+    }
+    :focus-visible {
+        outline: 3px solid var(--color-ochre);
+        outline-offset: 2px;
+    }
+    button:not(:disabled),
+    summary {
+        cursor: pointer;
     }
 }
 
 @layer components {
-    .markdown {
-        > * {
-            @apply my-4;
-        }
-
-        :where(h1, h2) {
-            @apply mt-12 mb-6;
-        }
-
-        > :first-child {
-            @apply mt-0;
-        }
-
-        > :last-child {
-            @apply mb-0;
-        }
+    .sheet {
+        @apply rounded-lg border border-rule bg-white p-5 sm:p-6;
     }
-
     .btn {
-        @apply inline-flex items-center justify-center gap-2 font-bold text-center no-underline transition-colors cursor-pointer bg-primary text-primary-content;
-        padding: var(--btn-py, 0.875rem) var(--btn-px, 1.25rem);
-        font-size: var(--btn-font-size, 0.875rem);
-        border-radius: var(--btn-border-radius, 0.25rem);
-
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white transition active:translate-y-px;
         &:hover {
-            @apply bg-primary/85;
+            @apply bg-navy-deep;
         }
-
         &:disabled {
-            @apply cursor-default text-neutral-400 bg-neutral-700;
+            @apply opacity-50;
         }
     }
-
-    .btn-lg {
-        --btn-font-size: 1.125rem;
-        --btn-px: 1.5rem;
-        --btn-py: 1.125rem;
+    .btn-quiet {
+        @apply border border-rule bg-white text-navy;
+        &:hover {
+            @apply bg-tint;
+        }
     }
-
+    .btn-danger {
+        @apply bg-brick;
+        &:hover {
+            @apply bg-brick/85;
+        }
+    }
+    .btn-small {
+        @apply min-h-9 px-3 py-1 text-[0.8125rem];
+    }
+    .field {
+        @apply flex flex-col gap-1.5 text-sm font-semibold;
+        small {
+            @apply font-normal text-muted;
+        }
+    }
     .input {
-        @apply px-4 py-3 text-sm border rounded-sm border-neutral-300 text-neutral-900 focus:border-primary focus:outline-3 focus:outline-primary/30;
-    }
-
-    .diff {
-        direction: ltr;
-        container-type: inline-size;
-        grid-template-columns: auto 1fr;
-
-        &:focus-visible,
-        &:has(.diff-item-1:focus),
-        &:has(.diff-item-2:focus) {
-            outline: 2px solid var(--color-gray-400);
-            outline-offset: 1px;
-        }
-        &:focus-visible {
-            .diff-resizer {
-                min-width: 80cqi;
-                max-width: 80cqi;
-            }
-        }
-        &:has(.diff-item-2:focus-visible) {
-            .diff-resizer {
-                min-width: 20cqi;
-                max-width: 20cqi;
-            }
+        @apply min-h-11 w-full rounded-md border border-[#b3c2d3] bg-white px-3 py-2 text-base font-normal text-ink sm:text-sm;
+        &:disabled {
+            @apply bg-paper text-muted;
         }
     }
-
-    .diff-resizer {
-        width: 50cqi;
-        max-width: calc(100cqi - 1rem);
-        transform: scaleY(3) translate(0.35rem, 0.08rem);
-        transform-origin: 100% 100%;
-        clip-path: inset(calc(100% - 0.75rem) 0 0 calc(100% - 0.75rem));
-        transition: min-width 0.3s ease-out, max-width 0.3s ease-out;
+    .link {
+        @apply font-semibold text-navy underline decoration-rule decoration-2 underline-offset-4 hover:decoration-ochre;
+    }
+    .tag {
+        @apply inline-block rounded-sm bg-tint px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-navy;
     }
 
-    .diff-item-2 {
-        &:after {
-            content: '';
-            width: 1.25rem;
-            height: 1.875rem;
-            position: absolute;
-            top: 50%;
-            right: 1px;
-            bottom: 0;
-            translate: 50% -50%;
-            background: color-mix(in oklab, var(--color-white) 50%, transparent);
-            border-radius: 9999px;
-            border: 2px solid var(--color-white);
-            backdrop-filter: blur(8px);
-            pointer-events: none;
-            z-index: 2;
-            box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-gray-900) 5%, transparent),
-                0 1px 3px 0 color-mix(in oklab, var(--color-gray-900) 20%, transparent);
+    /* Ruled like the paper register: totals sit on a double line. */
+    .book {
+        @apply w-full border-collapse text-sm;
+        th {
+            @apply border-b-2 border-navy px-3 py-2 text-left align-bottom text-xs font-semibold text-muted;
         }
-        @supports (-webkit-overflow-scrolling: touch) and (overflow: -webkit-paged-x) {
-            &:after {
-                content: none;
-            }
+        td {
+            @apply border-b border-rule px-3 py-2.5 align-top;
+        }
+        tbody tr:hover td {
+            @apply bg-[#f5f9fd];
+        }
+        .n {
+            @apply text-right whitespace-nowrap;
+        }
+        tfoot td {
+            @apply border-t border-t-navy font-semibold;
+            border-bottom: 4px double var(--color-navy);
         }
     }
-
-    .diff-item-1,
-    .diff-item-2 {
-        > * {
-            height: 100%;
-            width: 100cqi;
-            position: absolute;
-            top: 0;
-            left: 0;
-            pointer-events: none;
+    .book-wide {
+        th,
+        td {
+            @apply px-2 py-1.5 align-middle text-[0.8125rem] whitespace-nowrap;
         }
+        th:first-child,
+        td:first-child {
+            @apply sticky left-0 z-1 bg-white;
+        }
+    }
+    .scroll {
+        @apply -mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 10mm;
+    }
+    .no-print {
+        display: none !important;
+    }
+    body {
+        background: white;
+    }
+    .sheet {
+        border: 0;
+        padding: 0;
+    }
+    .scroll {
+        overflow: visible;
+        margin: 0;
+        padding: 0;
     }
 }
