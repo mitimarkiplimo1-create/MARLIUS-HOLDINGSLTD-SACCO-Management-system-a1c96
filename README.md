@@ -1,43 +1,32 @@
-# Next.js on Netlify Platform Starter
+# Marlius SACCO management system
 
-[Live Demo](https://nextjs-platform-starter.netlify.app/)
+One app for every Marlius Holdings Ltd SACCO group: members, savings and payments, loans, advances, the monthly register, the group monthly performance form, and staff access.
 
-A modern starter based on Next.js 16 (App Router), Tailwind, and [Netlify Core Primitives](https://docs.netlify.com/core/overview/#develop) (Edge Functions, Image CDN, Blob Store).
+Built with Next.js, Netlify Database (Postgres, through Drizzle) and Netlify Identity.
 
-In this site, Netlify Core Primitives are used both implictly for running Next.js features (e.g. Route Handlers, image optimization via `next/image`, and more) and also explicitly by the user code.
+## How it fits together
 
-Implicit usage means you're using any Next.js functionality and everything "just works" when deployed - all the plumbing is done for you. Explicit usage is framework-agnostic and typically provides more features than what Next.js exposes.
+- `ledger` holds every movement of money. Member balances, the dashboard, the register and the performance form are all sums over it, so they cannot disagree.
+- Entries are never deleted. An administrator cancels one with a reason and it stays in the history.
+- `lib/register.js` reads and writes the SACCO's register CSV. Importing checks every row and total before anything is saved.
+- `lib/auth.js` decides who can see what. Every page and action checks it on the server.
 
-## Deploying to Netlify
+## Access
 
-Click the button below to deploy this template to your Netlify account.
+The first person to sign in becomes the administrator. Everyone after that is staff and sees nothing until an administrator gives them a group under Staff & permissions.
 
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/netlify-templates/next-platform-starter)
+## Installed and offline use
 
-## Developing Locally
+- `public/sw.js` keeps the last seen copy of the main pages for up to 14 days. Pages come from the network whenever it answers; a saved copy always says when it was saved.
+- Payments and attendance go through `lib/client/outbox.js` to `app/api/entries`. Without a connection they wait on the phone. Each has an id chosen on the phone and the server ignores one it already has, so sending again is safe.
+- Anything that pays money out needs a connection, because it depends on the live balance.
+- `lib/client/session.js` renews the sign-in. Do not call `getUser()` from `@netlify/identity` in the browser: it signs people out when a renewal fails for lack of a connection.
+- `next dev` waits for its own debug channel, so saved pages do not become interactive there unless `experimental.reactDebugChannel` is `false`.
 
-1. Clone this repository, then run `npm install` in its root directory.
+## Changing the database
 
-2. For the starter to have full functionality locally (e.g. edge functions, blob store), please ensure you have an up-to-date version of Netlify CLI. Run:
+Edit `db/schema.js`, then run `npx drizzle-kit generate --name <what_changed>`. Netlify applies the migration on deploy.
 
-```
-npm install netlify-cli@latest -g
-```
+## Private data
 
-3. Link your local repository to the deployed Netlify site. This will ensure you're using the same runtime version for both local development and your deployed site.
-
-```
-netlify link
-```
-
-4. Then, run the Next.js development server via Netlify CLI:
-
-```
-netlify dev
-```
-
-If your browser doesn't navigate to the site automatically, visit [localhost:8888](http://localhost:8888).
-
-## Resources
-
-- Check out the [Next.js on Netlify docs](https://docs.netlify.com/frameworks/next-js/overview/)
+This repository can be public. Never commit registers or other files with member details; import them through the app.
